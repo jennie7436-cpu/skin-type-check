@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>내 피부 타입 알아보기 · 이키세 맞춤 추천</title>
+<style>
+:root{--o:#e8861f;--o2:#fff3e3;--bg:#fcf8f1;--ink:#2e2a25;--mute:#7a7167;--line:#eadfce;--g:#4c8a5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:24px;margin:8px 0 6px;line-height:1.35}
+h2{font-size:20px;margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin:14px 0;box-shadow:0 2px 10px rgba(120,90,40,.06)}
+.mute{color:var(--mute);font-size:15px}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--o);color:#fff;font:inherit;font-weight:700;font-size:18px;padding:15px 14px;margin:10px 0 0;cursor:pointer;text-align:center}
+.btn.sub{background:#f1ebe0;color:var(--ink);font-weight:600}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 14px;margin:9px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:active,.opt:hover{border-color:var(--o);background:var(--o2)}
+.bar{height:8px;background:#eee3d2;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--o);width:0;transition:width .25s}
+.sec{display:inline-block;background:var(--o2);color:#b3620a;border-radius:20px;padding:3px 12px;font-size:14px;font-weight:700}
+.q{font-size:20px;font-weight:700;margin:12px 0 6px;line-height:1.5}
+.code{font-size:44px;font-weight:800;letter-spacing:6px;color:var(--o);text-align:center;margin:6px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.tag{background:var(--o2);color:#b3620a;border-radius:20px;padding:4px 12px;font-size:15px;font-weight:700}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+.step{display:flex;gap:10px;align-items:flex-start;margin:7px 0}
+.step b{flex:none;background:var(--o);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:14px}
+.rt{background:#faf5ec;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:16px}
+.note{font-size:14px;color:var(--mute);line-height:1.6}
+.green{color:var(--g);font-weight:700}
+.hide{display:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2e2a25;color:#fff;padding:11px 20px;border-radius:30px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <div class="card" style="text-align:center">
+    <div style="font-size:44px">🌸</div>
+    <h1>내 피부 타입 알아보기</h1>
+    <p class="mute" style="margin:0">16개 질문에 눌러서 답하면<br>내 피부 타입과 맞는 <b>이키세 루틴</b>, <b>도테라 오일</b>을 알려 드려요.<br>(약 3분)</p>
+    <button class="btn" onclick="start()">시작하기</button>
+  </div>
+  <div class="card">
+    <h2>📌 시작하기 전에</h2>
+    <ul>
+      <li>세안 후 <b>30분 이상</b>, 스킨케어를 바르지 않은 상태를 떠올려 주세요.</li>
+      <li><b>최근 3개월</b> 평소 상태를 기준으로 답해 주세요.</li>
+      <li>미국 피부과 전문의 레슬리 바우만 박사의 피부 타입 방식을 쉽게 바꾼 셀프 체크예요.</li>
+    </ul>
+    <p class="note">※ 의료 진단이 아니에요. 홍조·가려움·여드름·색소 변화가 계속되면 피부과 진료를 받아 보세요.</p>
+  </div>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="mute" id="progText"></div>
+  <div class="bar"><i id="progBar"></i></div>
+  <div class="card">
+    <span class="sec" id="secName"></span>
+    <div class="q" id="qText"></div>
+    <div id="opts"></div>
+  </div>
+  <button class="btn sub" onclick="back()" id="backBtn">← 이전 질문</button>
+</section>
+
+<section id="result" class="hide"></section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ───────── 질문 ─────────
+var FREQ=[['거의 없다',0],['가끔 그렇다',1],['자주 그렇다',2]];
+var Q=[
+ {s:'A',sn:'A. 유수분 균형',t:'세안 뒤 아무것도 안 바르면 얼굴이 어때요?',o:[['전체가 당기거나 각질이 올라온다',0],['볼은 당기는데 T존은 괜찮다',1],['T존이 약간 번들거린다',3],['얼굴 전체가 금방 번들거린다',5]]},
+ {s:'A',sn:'A. 유수분 균형',t:'오후가 되면 피부 상태는 어때요?',o:[['전체적으로 건조하고 뻣뻣하다',0],['볼은 마른데 T존만 기름진다',2],['이마·코가 눈에 띄게 기름진다',4],['얼굴 전체에 유분이 묻어난다',5]]},
+ {s:'A',sn:'A. 유수분 균형',t:'기름종이나 티슈로 얼굴을 눌렀을 때는요?',o:[['유분이 거의 안 묻는다',0],['T존에만 약간 묻는다',2],['T존에 많이 묻는다',4],['볼과 T존 모두 많이 묻는다',5]]},
+ {s:'A',sn:'A. 유수분 균형',t:'보습제(크림)를 안 바르면 어때요?',o:[['당김·각질이 심해서 반드시 필요하다',0],['건조한 부위에만 필요하다',2],['없어도 크게 불편하지 않다',4],['오히려 바르면 번들거리는 편이다',5]]},
+ {s:'B',sn:'B. 민감도',t:'새 스킨케어 제품을 쓰면 따끔하거나 화끈거린 적이 있다',o:FREQ},
+ {s:'B',sn:'B. 민감도',t:'세안 후나 화장품 사용 후 얼굴이 붉어지거나 열감이 생긴다',o:FREQ},
+ {s:'B',sn:'B. 민감도',t:'자외선·더위·땀·마스크 등에 피부가 쉽게 예민해진다',o:FREQ},
+ {s:'B',sn:'B. 민감도',t:'가려움, 뾰루지, 알레르기성 발진이 반복된다',o:FREQ},
+ {s:'C',sn:'C. 색소(잡티·칙칙함)',t:'여드름이나 상처가 나은 뒤에도 붉은·검은 자국이 오래 남나요?',o:[['거의 안 남는다',0],['가끔 남는다',1],['자주 남는다',2]]},
+ {s:'C',sn:'C. 색소(잡티·칙칙함)',t:'햇빛에 노출된 뒤 잡티나 기미가 생기거나 짙어지나요?',o:[['거의 아니다',0],['가끔 그렇다',1],['자주 그렇다',2]]},
+ {s:'C',sn:'C. 색소(잡티·칙칙함)',t:'얼굴에 기미, 잡티, 칙칙한 톤 불균형이 있나요?',o:[['거의 없다',0],['약간 있다',1],['뚜렷하거나 반복된다',2]]},
+ {s:'C',sn:'C. 색소(잡티·칙칙함)',t:'피부과 시술이나 강한 스크럽 뒤에 색이 남거나 얼굴이 칙칙해진 적이 있나요?',o:[['없다',0],['한 번쯤 있다',1],['여러 번 있다',2]]},
+ {s:'D',sn:'D. 주름·탄력',t:'표정을 지을 때 눈가·입가·이마에 잔주름이 보이나요?',o:[['거의 안 보인다',0],['가끔 보인다',1],['자주 보이거나 뚜렷하다',2]]},
+ {s:'D',sn:'D. 주름·탄력',t:'표정을 짓지 않아도 잔주름이나 깊은 주름이 보이나요?',o:[['없다',0],['약간 있다',1],['뚜렷하다',2]]},
+ {s:'D',sn:'D. 주름·탄력',t:'피부 탄력이 떨어졌거나 처짐이 느껴지나요?',o:[['아니다',0],['약간 그렇다',1],['자주 느끼거나 뚜렷하다',2]]},
+ {s:'D',sn:'D. 주름·탄력',t:'자외선차단제를 꾸준히 안 쓰거나, 흡연·잦은 야외 활동 이력이 있나요?',o:[['없다',0],['한 가지 있다',1],['두 가지 이상 있다',2]]}
+];
+var idx=0, ans=[];
+
+// ───────── 화면 전환 ─────────
+function show(id){['home','quiz','result'].forEach(function(x){document.getElementById(x).classList.toggle('hide',x!==id)});window.scrollTo(0,0)}
+function start(){idx=0;ans=[];show('quiz');render()}
+function render(){
+  var q=Q[idx];
+  document.getElementById('progText').textContent=(idx+1)+' / '+Q.length;
+  document.getElementById('progBar').style.width=((idx)/Q.length*100)+'%';
+  document.getElementById('secName').textContent=q.sn;
+  document.getElementById('qText').textContent=q.t;
+  var h='';
+  q.o.forEach(function(o,i){h+='<button class="opt" onclick="pick('+i+')">'+o[0]+'</button>'});
+  document.getElementById('opts').innerHTML=h;
+  document.getElementById('backBtn').style.visibility=idx?'visible':'hidden';
+}
+function pick(i){
+  ans[idx]=Q[idx].o[i][1];
+  idx++;
+  if(idx>=Q.length){finish()}else{render()}
+}
+function back(){if(idx>0){idx--;render()}}
+
+// ───────── 점수 → 코드 ─────────
+function finish(){
+  var sc={A:0,B:0,C:0,D:0};
+  Q.forEach(function(q,i){sc[q.s]+=ans[i]});
+  var code=(sc.A>=5?'O':'D')+(sc.B>=3?'S':'R')+(sc.C>=3?'P':'N')+(sc.D>=3?'W':'T');
+  location.hash='';
+  try{history.replaceState(null,'','?r='+code)}catch(e){}
+  showResult(code,sc);
+}
+
+// ───────── 결과 내용 ─────────
+var AX={
+ D:{n:'건성',d:'속당김이 있고 유분이 적은 편이에요. 수분을 충분히 채우고 막아 주는 게 핵심이에요.'},
+ O:{n:'지성·복합성',d:'유분이 올라오는 편이에요. 산뜻하게 정돈하되 건조한 부위만 따로 챙겨 주세요.'},
+ S:{n:'민감성',d:'자극에 쉽게 반응하는 편이에요. 새 제품은 한 번에 하나씩, 소량부터 시작하세요.'},
+ R:{n:'저항성',d:'피부가 튼튼한 편이라 다양한 제품을 비교적 편하게 쓸 수 있어요.'},
+ P:{n:'색소 경향',d:'자국·잡티가 남기 쉬운 편이에요. 매일 자외선 차단과 톤 케어가 핵심이에요.'},
+ N:{n:'색소 안정',d:'색소 걱정은 크지 않아요. 지금의 맑은 톤을 지키는 관리면 충분해요.'},
+ W:{n:'주름·탄력 관리',d:'잔주름·탄력이 신경 쓰일 때예요. 보습과 자외선 차단, 눈가 집중 케어가 도움이 돼요.'},
+ T:{n:'탄탄',d:'아직 탄력이 좋은 편이에요. 보습과 자외선 차단으로 지금을 오래 지켜 주세요.'}
+};
+var PROD={
+ b1:['1번 클렌징 밤','메이크업·선크림을 부드럽게 녹여 내요'],
+ b2:['2번 페이스 워시','쫀쫀한 거품으로 이중 세안 마무리'],
+ b3:['3번 로션 스무드 앤 리치','토너 자리, 피부결 정돈·보습 (미백 기능성)'],
+ b4:['4번 듀얼 세럼','2층 세럼, 가볍게 수분 공급 (미백 기능성)'],
+ b5:['5번 데이 앤 나이트 페이스 크림','낮밤 모두, 수분을 잠그는 가벼운 크림'],
+ bE:['E 인텐시브 아이 크림','로즈 오일 담은 눈가 집중 케어'],
+ bO:['O 부스터 오일','4가지 식물성 오일+로즈 제라늄, 윤기·보습']
+};
+function oilsFor(c){
+  var d=c[0],s=c[1],p=c[2],w=c[3],L=[];
+  if(d==='D'){L.push(['프랑킨센스','건조하고 푸석한 피부를 부드럽게 가꾸는 데 쓰는 대표 오일'],['샌달우드','보습이 필요한 건조한 피부에 은은하게'])}
+  else{L.push(['제라늄','유분이 많은 피부를 산뜻하게 정돈하는 느낌으로'],['멜라루카(티트리)','T존·턱 등 번들거리는 부위 위주로 아주 소량'])}
+  if(s==='S'){L.unshift(['라벤더','순한 편이라 민감한 피부의 첫 오일로 좋아요'],['로마 카모마일','예민해진 날 차분하게 쓰는 오일'])}
+  if(p==='P'){L.push(['헬리크리섬','자국·칙칙함이 신경 쓰이는 부위에 소량'])}
+  if(w==='W'){L.push(['로즈','주름·탄력 케어 루틴에 호사스럽게 (아이 크림에도 들어 있어요)'])}
+  var seen={},out=[];
+  L.forEach(function(x){if(!seen[x[0]]){seen[x[0]]=1;out.push(x)}});
+  return out.slice(0,4);
+}
+function routine(c){
+  var d=c[0],s=c[1],p=c[2],w=c[3];
+  var m=[],n=[];
+  if(d==='D'){
+    m=['페이스 워시','O 부스터 오일','3번 로션','4번 듀얼 세럼','5번 페이스 크림'];
+    n=['클렌징 밤','페이스 워시','3번 로션 (건조하면 두 번 겹쳐)','4번 듀얼 세럼','5번 페이스 크림','E 아이 크림'];
+  }else{
+    m=['페이스 워시','3번 로션','4번 듀얼 세럼 (1펌프)','5번 페이스 크림'];
+    n=['클렌징 밤','페이스 워시','3번 로션','4번 듀얼 세럼','5번 페이스 크림','E 아이 크림'];
+  }
+  if(w==='W'&&m.indexOf('E 아이 크림')<0){m.push('E 아이 크림 (눈가)')}
+  return {m:m,n:n};
+}
+function prods(c){
+  var d=c[0],s=c[1],p=c[2],w=c[3];
+  var keys=['b3','b4','b5'];
+  if(d==='D'||w==='W')keys.push('bO');
+  if(w==='W')keys.push('bE');
+  if(d==='O')keys.unshift('b2');
+  if(d==='D'||s==='S')keys.unshift('b1');
+  var seen={},out=[];
+  ['b1','b2','b3','b4','b5','bE','bO'].forEach(function(k){if(keys.indexOf(k)>=0&&!seen[k]){seen[k]=1;out.push(k)}});
+  return out;
+}
+function tips(c){
+  var d=c[0],s=c[1],p=c[2],w=c[3],t=[];
+  if(d==='D')t.push('건조한 날에는 3번 로션을 2~3번 겹쳐 바르면 촉촉함이 훨씬 오래가요.');
+  else t.push('부스터 오일은 건조한 부위(볼·입가)에만 소량 쓰고, 3번 로션 바르기 전에 발라요.');
+  if(s==='S')t.push('새 제품은 한 번에 하나씩, 평소 양의 절반으로 시작해요. 귀 뒤나 팔 안쪽에 먼저 발라 하루 지켜보세요. 붉어짐·따가움이 있으면 바로 멈추세요.');
+  if(p==='P')t.push('3번 로션과 4번 듀얼 세럼(미백 기능성)을 꾸준히 쓰고, 낮에는 꼭 자외선차단제를 바르세요. 자외선 차단이 색소 관리의 절반이에요.');
+  if(w==='W')t.push('눈가는 E 아이 크림을 약지로 톡톡 두드려 흡수시키고, 한 번에 많이 말고 적은 양을 여러 겹 바르세요.');
+  if(p==='N'&&w==='T'&&s==='R')t.push('지금 상태가 좋은 편이에요. 3번 로션 + 5번 크림만으로 가볍게 시작해도 충분해요.');
+  t.push('제품에 적힌 번호 순서대로 바르고, 손길은 부드럽게, 세게 두드리거나 문지르지 마세요.');
+  return t;
+}
+function esc(x){return x}
+
+function showResult(code,sc){
+  var c=code.split('');
+  var names=c.map(function(k){return AX[k].n});
+  var r=routine(c);
+  var pk=prods(c), ol=oilsFor(c);
+  var h='';
+  h+='<div class="card" style="text-align:center"><div class="mute">나의 피부 타입</div><div class="code">'+code+'</div>'+
+     '<div class="tags">'+names.map(function(n){return '<span class="tag">'+n+'</span>'}).join('')+'</div>';
+  if(sc){h+='<div class="note">유수분 '+sc.A+'점 · 민감도 '+sc.B+'점 · 색소 '+sc.C+'점 · 주름·탄력 '+sc.D+'점</div>'}
+  h+='</div>';
+  h+='<div class="card"><h2>🔎 내 피부는요</h2><ul>'+c.map(function(k){return '<li><b>'+AX[k].n+'</b> — '+AX[k].d+'</li>'}).join('')+'</ul></div>';
+  h+='<div class="card"><h2>🌸 이키세 추천 제품</h2>'+pk.map(function(k){return '<div class="rt"><b>'+PROD[k][0]+'</b><br><span class="mute">'+PROD[k][1]+'</span></div>'}).join('')+
+     '<p class="note">처음부터 전부 쓰지 않으셔도 돼요. 핵심 2~3가지부터 시작해 보세요.</p></div>';
+  h+='<div class="card"><h2>☀️🌙 내 맞춤 루틴</h2><b>☀️ 아침</b>'+steps(r.m)+'<b>🌙 저녁</b>'+steps(r.n)+'</div>';
+  h+='<div class="card"><h2>🌿 함께 쓰면 좋은 도테라 오일</h2>'+ol.map(function(o){return '<div class="rt"><b>'+o[0]+'</b><br><span class="mute">'+o[1]+'</span></div>'}).join('')+
+     '<p class="note">얼굴에는 원액을 바로 바르지 말고, 코코넛 오일 같은 캐리어 오일에 1방울을 섞어 소량만 쓰세요. 눈 주변은 피하고, 귀 뒤에 먼저 테스트해 보세요. 임신·수유 중이거나 질환이 있으면 전문가와 상담하세요. 레몬·라임·베르가못 같은 감귤류 오일은 바른 뒤 햇빛을 피해야 해요.</p></div>';
+  h+='<div class="card"><h2>💡 이렇게 쓰세요</h2><ul>'+tips(c).map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></div>';
+  h+='<div class="card"><button class="btn" onclick="share()">📤 내 결과 링크 공유하기</button>'+
+     '<button class="btn sub" onclick="copyLink()">🔗 링크만 복사</button>'+
+     '<button class="btn sub" onclick="again()">처음부터 다시 하기</button></div>';
+  h+='<p class="note">※ 의료 진단이 아니에요. 가려움·붉어짐이 계속되면 사용을 멈추고 전문의와 상담하세요. 화장품은 개인에 따라 반응이 다를 수 있어요.</p>';
+  document.getElementById('result').innerHTML=h;
+  show('result');
+}
+function steps(a){return a.map(function(s,i){return '<div class="step"><b>'+(i+1)+'</b><span>'+s+'</span></div>'}).join('')}
+
+// ───────── 공유 ─────────
+function curLink(){return location.origin+location.pathname+location.search}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2000)}
+function copyText(txt,msg){
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){toast(msg)},function(){fallback(txt,msg)})}
+  else fallback(txt,msg);
+}
+function fallback(txt,msg){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(e){prompt('복사해 주세요',txt)}document.body.removeChild(a)}
+function copyLink(){copyText(curLink(),'링크를 복사했어요')}
+function share(){
+  var txt='🌸 내 피부 타입 결과예요! 맞는 이키세 루틴과 도테라 오일을 확인해 보세요.\n'+curLink();
+  if(navigator.share){navigator.share({title:'내 피부 타입 결과',text:'🌸 내 피부 타입 결과예요!',url:curLink()}).catch(function(){})}
+  else copyText(txt,'공유 문구를 복사했어요')
+}
+function again(){try{history.replaceState(null,'',location.pathname)}catch(e){}show('home')}
+
+// 공유 링크(?r=코드)로 들어오면 결과를 바로 보여 줌
+(function(){
+  var m=location.search.match(/[?&]r=([DO][SR][PN][WT])\b/);
+  if(m)showResult(m[1],null);
+})();
+</script>
+</body>
+</html>
